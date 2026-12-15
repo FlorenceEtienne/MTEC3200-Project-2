@@ -1,65 +1,77 @@
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
 export type EventCardData = {
   id: string;
   category: string;
   title: string;
+  host: string;
   dateTime: string;
   location: string;
+  description: string;
   tags: string[];
 };
 
 type EventCardProps = {
   event: EventCardData;
+  onPress: () => void;
 };
 
-export function EventCard({ event }: EventCardProps) {
+export function EventCard({ event, onPress }: EventCardProps) {
+  const theme = useTheme();
+
   return (
-    <ThemedView
-      type="background"
-      style={styles.card}
+    <Pressable
+      onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${event.title}, ${event.dateTime}, ${event.location}`}>
-      <View style={styles.cardHeader}>
-        <ThemedText type="smallBold" style={styles.category}>
-          {event.category}
+      accessibilityLabel={`View details for ${event.title}, ${event.dateTime}, ${event.location}`}
+      style={({ pressed }) => pressed && styles.pressed}>
+      <ThemedView
+        type="background"
+        style={[styles.card, { borderColor: theme.backgroundSelected }]}>
+        <View style={styles.cardHeader}>
+          <ThemedText type="smallBold" style={styles.category}>
+            {event.category}
+          </ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            Details →
+          </ThemedText>
+        </View>
+
+        <ThemedText type="default" style={styles.title}>
+          {event.title}
         </ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          Details →
+
+        <ThemedText type="small" themeColor="textSecondary" style={styles.meta}>
+          {event.dateTime}
+          {' · '}
+          {event.location}
         </ThemedText>
-      </View>
 
-      <ThemedText type="default" style={styles.title}>
-        {event.title}
-      </ThemedText>
-
-      <ThemedText type="small" themeColor="textSecondary" style={styles.meta}>
-        {event.dateTime}
-        {' · '}
-        {event.location}
-      </ThemedText>
-
-      <View style={styles.tags}>
-        {event.tags.map((tag) => (
-          <View key={tag} style={styles.tag}>
-            <ThemedText type="small" themeColor="textSecondary">
-              {tag}
-            </ThemedText>
-          </View>
-        ))}
-      </View>
-    </ThemedView>
+        <View style={styles.tags}>
+          {event.tags.map((tag) => (
+            <ThemedView key={tag} type="backgroundElement" style={styles.tag}>
+              <ThemedText type="small" themeColor="textSecondary">
+                {tag}
+              </ThemedText>
+            </ThemedView>
+          ))}
+        </View>
+      </ThemedView>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  pressed: {
+    opacity: 0.75,
+  },
   card: {
     borderWidth: 1,
-    borderColor: '#D4D5DD',
     borderRadius: 12,
     paddingHorizontal: Spacing.three,
     paddingVertical: 14,
@@ -88,7 +100,6 @@ const styles = StyleSheet.create({
     marginTop: Spacing.two,
   },
   tag: {
-    backgroundColor: '#F0F0F3',
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 5,

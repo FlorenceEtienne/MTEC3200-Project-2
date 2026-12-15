@@ -1,98 +1,144 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
+import { EventCard, type EventCardData } from '@/components/event-card';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+const EVENTS: EventCardData[] = [
+  {
+    id: 'career-connections-mixer',
+    category: 'Career',
+    title: 'Career Connections Mixer',
+    dateTime: 'Thu, Oct 15 · 4:00 PM',
+    location: 'Student Center',
+    tags: ['Networking', 'Free snacks'],
+  },
+  {
+    id: 'printmaking-open-studio',
+    category: 'Workshop',
+    title: 'Printmaking Open Studio',
+    dateTime: 'Fri, Oct 16 · 2:00 PM',
+    location: 'Arts Lab',
+    tags: ['Hands-on', 'All levels'],
+  },
+  {
+    id: 'campus-volunteer-fair',
+    category: 'Community',
+    title: 'Campus Volunteer Fair',
+    dateTime: 'Mon, Oct 19 · 12:00 PM',
+    location: 'Main Atrium',
+    tags: ['Meet local groups', 'Drop in'],
+  },
+];
 
 export default function HomeScreen() {
+  const theme = useTheme();
+
   return (
-    <ThemedView style={styles.container}>
+    <ThemedView style={styles.screen}>
       <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
+        <View style={styles.topBar}>
+          <ThemedText type="smallBold" style={styles.appName}>
+            Campus Events
           </ThemedText>
-        </ThemedView>
+          <ThemedText type="small" themeColor="textSecondary">
+            Event directory
+          </ThemedText>
+        </View>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}>
+          <ThemedView style={styles.content}>
+            <View style={styles.headingBlock}>
+              <ThemedText type="smallBold" themeColor="textSecondary" style={styles.eyebrow}>
+                Discover
+              </ThemedText>
+              <ThemedText type="subtitle" style={styles.title}>
+                Upcoming events
+              </ThemedText>
+              <ThemedText type="small" themeColor="textSecondary" style={styles.subtitle}>
+                See what&apos;s happening and what&apos;s worth your time.
+              </ThemedText>
+            </View>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+            <View style={styles.eventList}>
+              {EVENTS.map((event) => (
+                <EventCard key={event.id} event={event} />
+              ))}
+            </View>
 
-        {Platform.OS === 'web' && <WebBadge />}
+            <ThemedText
+              type="small"
+              themeColor="textSecondary"
+              style={[styles.footer, { borderTopColor: theme.backgroundSelected }]}>
+              Event links open directly to the details.
+            </ThemedText>
+          </ThemedView>
+        </ScrollView>
       </SafeAreaView>
     </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
-    justifyContent: 'center',
     flexDirection: 'row',
+    justifyContent: 'center',
   },
   safeArea: {
     flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
     maxWidth: MaxContentWidth,
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
+  topBar: {
+    minHeight: 58,
     paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  appName: {
+    fontSize: 16,
+  },
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+  },
+  content: {
+    flexGrow: 1,
+    paddingHorizontal: Spacing.three,
+  },
+  headingBlock: {
+    paddingTop: Platform.OS === 'web' ? Spacing.three : Spacing.two,
+    paddingBottom: Spacing.three,
+  },
+  eyebrow: {
+    textTransform: 'uppercase',
+    letterSpacing: 1.2,
+    color: '#5452A6',
   },
   title: {
-    textAlign: 'center',
+    fontSize: 34,
+    lineHeight: 40,
+    marginTop: Spacing.one,
   },
-  code: {
-    textTransform: 'uppercase',
+  subtitle: {
+    marginTop: Spacing.one,
   },
-  stepContainer: {
+  eventList: {
     gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
+  },
+  footer: {
+    borderTopWidth: 1,
     paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+    marginTop: Spacing.five,
+    textAlign: 'center',
   },
 });

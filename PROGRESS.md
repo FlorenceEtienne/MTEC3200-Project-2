@@ -1,0 +1,9 @@
+# Progress
+
+## 2026-12-15
+
+- Built the PocketShare event feed home screen from the PRD and wireframe.
+- Added a reusable event card component with category, title, date, time, location, and value tags.
+- Replaced the Expo Starter web tab brand with Campus Events.
+- Kept the implementation on local prototype data and did not add backend or reminder functionality.
+- Validated the implementation with `npx tsc --noEmit`; the duplicate style key found during the first check was removed.

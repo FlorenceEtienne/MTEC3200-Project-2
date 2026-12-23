@@ -1,5 +1,25 @@
 # Progress
 
+## 2026-12-23
+
+- Added the Figma account selection panel and attendee/organizer sign-up prototypes, routed from the feed's Sign up action.
+- Added role-specific fields and in-form validation; signup starts an in-memory role session without sending or storing credentials.
+- Signup now starts an in-memory attendee or organizer session and opens that role's pages. Added attendee event collections/options and organizer options/create/edit pages.
+- Sessions contain no credentials and are cleared on logout or app restart. Organizer event publishing and edits remain prototypes.
+- Made account selection the app's initial screen; returning from signup and logging out now goes back to account selection.
+- Added a temporary role-selecting sign-in screen; logout now returns to sign-in and its back control returns to account selection.
+- Added attendee viewer counts on event cards/details, plus event image/GIF URL, emoji, and tags in organizer create/edit previews.
+- Create/publish and edit/save now update temporary in-memory event data and open the attendee or organizer event detail preview respectively.
+- Removed the share action from organizer event details while keeping attendee sharing available.
+
+## 2026-12-22
+
+- Rebuilt the PocketShare flow as five connected Expo Router screens matching the wireframe: event feed, event details, calendar export, reminder preferences, and peer sharing.
+- Added navigation from event cards/shared links to details, detail actions to each follow-up panel, and return paths back to the event.
+- Kept calendar download, reminder delivery, and flyer download clearly labeled as prototype behavior; added event-link sharing and an Outlook calendar action.
+- Updated the shared event data and detail actions to match the wireframe's event summary and logistics.
+- Matched the root theme provider to the app's hydration-safe color-scheme hook to prevent a web hydration mismatch during first render.
+
 ## 2026-12-15
 
 - Built the PocketShare event feed home screen from the PRD and wireframe.

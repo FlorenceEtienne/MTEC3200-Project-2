@@ -1,168 +1,100 @@
-import { Platform, ScrollView, StyleSheet, View } from 'react-native';
-import { useState } from 'react';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { EventDetail } from '@/components/event-detail';
-import { EventCard, type EventCardData } from '@/components/event-card';
+import { EventFlowPage, Eyebrow, PageTitle } from '@/components/event-flow-ui';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
-const EVENTS: EventCardData[] = [
-  {
-    id: 'career-connections-mixer',
-    category: 'Career',
-    title: 'Career Connections Mixer',
-    host: 'Career Center',
-    dateTime: 'Thu, Oct 15 · 4:00 PM',
-    location: 'Student Center',
-    description:
-      'Meet alumni and local employers in quick, informal conversations. Drop in anytime; no registration or prior experience required.',
-    tags: ['Networking', 'Free snacks'],
-  },
-  {
-    id: 'printmaking-open-studio',
-    category: 'Workshop',
-    title: 'Printmaking Open Studio',
-    host: 'Arts Department',
-    dateTime: 'Fri, Oct 16 · 2:00 PM',
-    location: 'Arts Lab',
-    description:
-      'Try a hands-on printmaking session in a welcoming studio. All experience levels are welcome.',
-    tags: ['Hands-on', 'All levels'],
-  },
-  {
-    id: 'campus-volunteer-fair',
-    category: 'Community',
-    title: 'Campus Volunteer Fair',
-    host: 'Student Life',
-    dateTime: 'Mon, Oct 19 · 12:00 PM',
-    location: 'Main Atrium',
-    description:
-      'Meet local community groups and learn about ways to get involved. Stop by at any time during the fair.',
-    tags: ['Meet local groups', 'Drop in'],
-  },
-];
-
-export default function HomeScreen() {
-  const theme = useTheme();
-  const [selectedEvent, setSelectedEvent] = useState<EventCardData | null>(null);
-
+export default function ChooseAccountTypeScreen() {
   return (
-    <ThemedView style={styles.screen}>
-      <SafeAreaView style={styles.safeArea}>
-        <View style={styles.topBar}>
-          <ThemedText type="smallBold" style={styles.appName}>
-            Campus Events
-          </ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
-            Event directory
-          </ThemedText>
-        </View>
+    <EventFlowPage>
+      <Eyebrow>Sign up</Eyebrow>
+      <PageTitle>Choose an account type</PageTitle>
+      <ThemedText type="small" themeColor="textSecondary">
+        How will you use Campus Events?
+      </ThemedText>
+      <View style={styles.options}>
+        <AccountTypeCard
+          title="Attendee"
+          description="Find campus events you want to attend."
+          onPress={() => router.push('/signup/attendee')}
+        />
+        <AccountTypeCard
+          title="Organizer"
+          description="Host events for the campus community."
+          onPress={() => router.push('/signup/organizer')}
+        />
+      </View>
+      <Pressable
+        accessibilityRole="link"
+        onPress={() => router.push('/sign-in')}
+        style={styles.signInLink}>
+        <ThemedText type="small" themeColor="textSecondary">
+          Already have an account? <ThemedText type="smallBold">Sign in</ThemedText>
+        </ThemedText>
+      </Pressable>
+    </EventFlowPage>
+  );
+}
 
-        <ScrollView
-          style={styles.scrollView}
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}>
-          <ThemedView style={styles.content}>
-            {selectedEvent ? (
-              <EventDetail event={selectedEvent} onBack={() => setSelectedEvent(null)} />
-            ) : (
-              <>
-                <View style={styles.headingBlock}>
-                  <ThemedText type="smallBold" themeColor="textSecondary" style={styles.eyebrow}>
-                    Discover
-                  </ThemedText>
-                  <ThemedText type="subtitle" style={styles.title}>
-                    Upcoming events
-                  </ThemedText>
-                  <ThemedText type="small" themeColor="textSecondary" style={styles.subtitle}>
-                    See what&apos;s happening and what&apos;s worth your time.
-                  </ThemedText>
-                </View>
-
-                <View style={styles.eventList}>
-                  {EVENTS.map((event) => (
-                    <EventCard
-                      key={event.id}
-                      event={event}
-                      onPress={() => setSelectedEvent(event)}
-                    />
-                  ))}
-                </View>
-
-                <ThemedText
-                  type="small"
-                  themeColor="textSecondary"
-                  style={[styles.footer, { borderTopColor: theme.backgroundSelected }]}>
-                  Select an event to see its details.
-                </ThemedText>
-              </>
-            )}
-          </ThemedView>
-        </ScrollView>
-      </SafeAreaView>
-    </ThemedView>
+function AccountTypeCard({
+  title,
+  description,
+  onPress,
+}: {
+  title: string;
+  description: string;
+  onPress: () => void;
+}) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Continue as ${title.toLowerCase()}`}
+      onPress={onPress}
+      style={({ pressed }) => [styles.cardPressable, pressed && styles.pressed]}>
+      <ThemedView type="background" style={[styles.card, { borderColor: theme.backgroundSelected }]}>
+        <ThemedText type="default" style={styles.cardTitle}>
+          {title}
+        </ThemedText>
+        <ThemedText type="small" themeColor="textSecondary">
+          {description}
+        </ThemedText>
+        <ThemedText type="smallBold" style={styles.cardAction}>
+          Continue as {title.toLowerCase()} →
+        </ThemedText>
+      </ThemedView>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    flexDirection: 'row',
-    justifyContent: 'center',
+  options: {
+    gap: Spacing.two,
+    marginTop: Spacing.four,
   },
-  safeArea: {
-    flex: 1,
-    maxWidth: MaxContentWidth,
+  cardPressable: {
+    borderRadius: 12,
   },
-  topBar: {
-    minHeight: 58,
-    paddingHorizontal: Spacing.four,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+  card: {
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: Spacing.three,
+    gap: Spacing.two,
   },
-  appName: {
-    fontSize: 16,
+  cardTitle: {
+    fontWeight: '700',
   },
-  scrollView: {
-    flex: 1,
+  cardAction: {
+    color: '#45417C',
   },
-  scrollContent: {
-    flexGrow: 1,
-    paddingBottom: Platform.OS === 'web' ? 104 : BottomTabInset + Spacing.three,
+  signInLink: {
+    alignSelf: 'center',
+    marginTop: Spacing.four,
   },
-  content: {
-    flexGrow: 1,
-    paddingHorizontal: Spacing.three,
-    paddingBottom: Spacing.three,
-  },
-  headingBlock: {
-    paddingTop: Platform.OS === 'web' ? Spacing.three : Spacing.two,
-    paddingBottom: Spacing.three,
-  },
-  eyebrow: {
-    textTransform: 'uppercase',
-    letterSpacing: 1.2,
-    color: '#5452A6',
-  },
-  title: {
-    fontSize: 34,
-    lineHeight: 40,
-    marginTop: Spacing.one,
-  },
-  subtitle: {
-    marginTop: Spacing.one,
-  },
-  eventList: {
-    gap: Spacing.three,
-  },
-  footer: {
-    marginTop: 'auto',
-    borderTopWidth: 1,
-    paddingVertical: Spacing.four,
-    textAlign: 'center',
+  pressed: {
+    opacity: 0.75,
   },
 });

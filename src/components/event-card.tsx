@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
@@ -14,14 +15,18 @@ export type EventCardData = {
   location: string;
   description: string;
   tags: string[];
+  viewerCount?: number;
+  mediaUrl?: string;
+  emoji?: string;
 };
 
 type EventCardProps = {
   event: EventCardData;
   onPress: () => void;
+  showViewers?: boolean;
 };
 
-export function EventCard({ event, onPress }: EventCardProps) {
+export function EventCard({ event, onPress, showViewers = false }: EventCardProps) {
   const theme = useTheme();
 
   return (
@@ -37,10 +42,34 @@ export function EventCard({ event, onPress }: EventCardProps) {
           <ThemedText type="smallBold" style={styles.category}>
             {event.category}
           </ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
-            Details →
-          </ThemedText>
+          <View style={styles.headerActions}>
+            {showViewers ? (
+              <ThemedText
+                accessibilityLabel={`${event.viewerCount ?? 0} viewers`}
+                type="small"
+                themeColor="textSecondary">
+                👁 {event.viewerCount ?? 0}
+              </ThemedText>
+            ) : null}
+            <ThemedText type="small" themeColor="textSecondary">
+              Details →
+            </ThemedText>
+          </View>
         </View>
+
+        {event.mediaUrl ? (
+          <Image
+            accessibilityLabel={`${event.title} event image`}
+            contentFit="cover"
+            source={{ uri: event.mediaUrl }}
+            style={styles.media}
+          />
+        ) : null}
+        {event.emoji ? (
+          <ThemedText accessibilityLabel={`Event emoji: ${event.emoji}`} style={styles.emoji}>
+            {event.emoji}
+          </ThemedText>
+        ) : null}
 
         <ThemedText type="default" style={styles.title}>
           {event.title}
@@ -80,6 +109,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    marginBottom: Spacing.one,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
+  media: {
+    width: '100%',
+    height: 140,
+    borderRadius: 8,
+    marginBottom: Spacing.two,
+  },
+  emoji: {
+    fontSize: 28,
     marginBottom: Spacing.one,
   },
   category: {

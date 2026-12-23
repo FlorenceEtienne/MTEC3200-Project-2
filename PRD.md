@@ -24,7 +24,7 @@ How might we design concise, visually scannable event announcements that highlig
   - Peer sharing happens through AirDrop, physical posters, links, forms, friends, classmates, and social channels, but less-connected participants may not receive event information.
 - **What surprised us:** Several participants do not avoid events because they dislike them; busy schedules, repeated announcements, dense text, low relevance, and inbox overload make it difficult for them to notice or act on event details.
 
-Supporting files: [synthesis.md](docs/synthesis.md), [comparative-analysis.md](docs/comparative-analysis.md), [interview notes](docs/interviews/), [journey map](docs/journey-map.png), [affinity wall](docs/affinity-wall.png), and [wireframes](docs/PocketShare-Wireframe_Screenshot.png).
+Supporting files: [synthesis.md](docs/synthesis.md), [comparative-analysis.md](docs/comparative-analysis.md), [interview notes](docs/interviews/), [journey map](docs/journey-map.png), [affinity wall](docs/affinity-wall.png), and [wireframes](docs/PocketShare-Wireframe_Screenshot-3.jpeg).
 
 ## Users
 
@@ -55,11 +55,12 @@ Supporting files: [synthesis.md](docs/synthesis.md), [comparative-analysis.md](d
 
 The one flow that must work from start to finish:
 
-1. A user opens the app and scans the upcoming-event feed.
-2. The user opens an event card and reviews the title, category, host, date, time, location, tags, and brief description.
-3. The user exports or previews the event for the device calendar.
-4. The user optionally chooses a reminder timing and enters an email address.
-5. The user opens the sharing screen, copies the event link, or prepares a shareable flyer.
+1. A user chooses Attendee or Organizer and completes the corresponding temporary sign-up form, or signs in with a selected demo role.
+2. The user enters the selected role's event pages; the attendee and organizer flows remain separate until logout.
+3. The user scans events and opens a card to review the title, category, host, date, time, location, tags, and brief description.
+4. The user exports or previews the event for the device calendar, optionally chooses a reminder, or opens sharing.
+5. Attendees see an event viewer count; organizers can add event tags, an image/GIF URL, and an emoji, then preview published or edited events.
+6. Logging out clears the temporary role and returns to sign in; the sign-in back control returns to account selection. Role sessions and credentials are not persisted.
 
 ## Screens
 
@@ -67,7 +68,7 @@ The one flow that must work from start to finish:
 
 - **User type:** Event Discoverer
 - **Purpose:** Scan upcoming events and identify relevant options quickly.
-- **Elements:** App title, "Upcoming events" heading, short introduction, category labels, event cards, and a preview-only footer.
+- **Elements:** App title, "Upcoming events" heading, short introduction, category labels, event cards, attendee-only viewer counts, and a preview-only footer.
 - **Main action:** Open an event card.
 - **Leads to:** Event Details
 
@@ -103,6 +104,20 @@ The one flow that must work from start to finish:
 - **Main action:** Copy the event link or download the flyer image.
 - **Leads to:** Back to Event Details
 
+**Temporary Sign-in**
+
+- **Purpose:** Re-enter the attendee or organizer prototype without real account authentication.
+- **Elements:** Role selector, email and password fields, and a back control to account selection.
+- **Main action:** Open the selected role's temporary pages.
+- **Leads to:** The selected role's event feed; logout returns here.
+
+**Organizer Event Management**
+
+- **Purpose:** Create or edit an event preview for the campus community.
+- **Elements:** Event name, type, date, time, location, description, comma-separated tags, image/GIF URL, and emoji.
+- **Main action:** Publish or save in local in-memory prototype state.
+- **Leads to:** Attendee event details after publishing, or organizer event details after editing.
+
 ## Features
 
 **Must-have (MVP):**
@@ -114,6 +129,9 @@ The one flow that must work from start to finish:
 - Opt-in reminder selection for the day before or morning of an event.
 - Copyable short event link.
 - Downloadable shareable flyer image.
+- Attendee-only event viewer counts and event media previews.
+- Temporary organizer event creation/edit previews with tags, image/GIF URLs, and emoji.
+- Temporary role selection on sign-in; credentials are not authenticated or persisted.
 
 **Nice to have, but not MVP:**
 
@@ -121,7 +139,7 @@ The one flow that must work from start to finish:
 - Native social media auto-formatting for campus accounts or digital screens.
 - Weekly digest mode.
 - Real reminder delivery through email or notifications.
-- Real event organizer editing or publishing.
+- Real event organizer publishing to a live service; create/edit actions only update in-memory prototype data.
 - Search and a dynamic event directory.
 
 **Out of scope:**
@@ -134,7 +152,7 @@ The one flow that must work from start to finish:
 
 ## Data
 
-- **Event:** ID, title, host, category, date, time, location, description, tags, flyer image, share link, and calendar data.
+- **Event:** ID, title, host, category, date, time, location, description, tags, optional image/GIF URL and emoji, viewer count, share link, and calendar data.
 - **Reminder preference:** Selected event, reminder timing, email address, and enabled state.
 - **Share action:** Event ID and selected share method: copy link or download flyer.
 

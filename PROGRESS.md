@@ -11,6 +11,7 @@
 - Added attendee viewer counts on event cards/details, plus event image/GIF URL, emoji, and tags in organizer create/edit previews.
 - Create/publish and edit/save now update temporary in-memory event data and open the attendee or organizer event detail preview respectively.
 - Removed the share action from organizer event details while keeping attendee sharing available.
+- Added the shared Supabase JavaScript client, using Expo runtime config to read the public settings from `.env.local` without putting values in source.
 
 ## 2026-12-22
 

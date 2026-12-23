@@ -1,16 +1,18 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react'; // Loads the create-form defaults after Supabase returns.
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { StyleSheet, TextInput, View } from 'react-native';
 
 import { BackLink, EventFlowPage, Eyebrow, FlowButton, PageTitle } from '@/components/event-flow-ui';
 import { ThemedText } from '@/components/themed-text';
-import { EVENTS, type PocketShareEvent } from '@/constants/events';
+import type { PocketShareEvent } from '@/constants/events'; // Uses the shared event type without relying on hard-coded feed samples.
 import { Spacing } from '@/constants/theme';
 import { useTemporaryAccount } from '@/contexts/temporary-account';
 import { useTemporaryEvents } from '@/contexts/temporary-events';
 import { TemporaryRolePage } from '@/components/temporary-role-page';
 import { useTheme } from '@/hooks/use-theme';
+import { mapTaskToEvent } from '../../lib/task-events'; // Maps Supabase rows to the existing event form shape.
+import { supabase } from '../../lib/supabase'; // Uses the configured Supabase client for the create-form prefill.
 
 export function OrganizerEventForm({
   mode,
@@ -21,9 +23,10 @@ export function OrganizerEventForm({
 }) {
   const { account } = useTemporaryAccount();
   const { events, addEvent, updateEvent } = useTemporaryEvents();
-  const currentEventId = eventId ?? EVENTS[0]?.id;
+  const currentEventId = eventId; // Edits only the selected Supabase-backed event.
   const event = mode === 'edit' ? events.find((item) => item.id === currentEventId) : undefined;
   const [title, setTitle] = useState(event?.title ?? '');
+  const [host, setHost] = useState(event?.host ?? account?.organization ?? account?.name ?? 'Campus organizer'); // Keeps the selected task host when creating an event.
   const [category, setCategory] = useState(event?.category ?? 'Campus');
   const [date, setDate] = useState(event?.startsAt.slice(0, 10) ?? '');
   const [time, setTime] = useState(event?.time ?? '');
@@ -33,10 +36,48 @@ export function OrganizerEventForm({
   const [mediaUrl, setMediaUrl] = useState(event?.mediaUrl ?? '');
   const [mediaError, setMediaError] = useState('');
   const [emoji, setEmoji] = useState(event?.emoji ?? '');
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState(mode === 'create' ? 'Loading the first upcoming event...' : ''); // Shows prefill progress in the existing message area.
+  const [isPrefillingTask, setIsPrefillingTask] = useState(mode === 'create'); // Prevents publishing before the create form has loaded its source task.
   const isEditing = mode === 'edit';
 
+  useEffect(() => { // Prefills create mode from the first upcoming Supabase task without changing the form layout.
+    if (mode !== 'create') return; // Leaves edit mode bound to its selected event without starting a task lookup.
+    let isMounted = true; // Prevents state updates after the form unmounts.
+    async function prefillFromFirstUpcomingTask() { // Loads task rows and selects the earliest future event.
+      try { // Handles missing configuration, query errors, and invalid task data.
+        if (!supabase) throw new Error('Supabase runtime configuration is unavailable; check the Expo app configuration.'); // Reports missing client settings in the existing message area.
+        const { data, error: queryError } = await supabase.from('tasks').select('id,title,host,category,event_date,start_time,end_time,location,description,tags,media_url,emoji').order('event_date', { ascending: true }).order('start_time', { ascending: true }); // Fetches the columns used by the task-to-event mapper.
+        if (queryError) throw new Error(queryError.message); // Surfaces table, permission, and network errors.
+        const now = Date.now(); // Captures one time boundary for selecting the next upcoming task.
+        const sourceTask = (data ?? []).map(mapTaskToEvent).find((task) => new Date(task.startsAt).getTime() > now); // Chooses the earliest task that has not started yet.
+        if (!sourceTask) throw new Error('No upcoming tasks were found in Supabase.'); // Explains why no task values could be loaded.
+        if (!isMounted) return; // Skips field updates when the form has already unmounted.
+        setTitle(sourceTask.title); // Prefills the event name from the selected task.
+        setHost(sourceTask.host); // Carries over the task host for the published preview.
+        setCategory(sourceTask.category); // Prefills the event type from the selected task.
+        setDate(sourceTask.startsAt.slice(0, 10)); // Prefills the task date in the form's YYYY-MM-DD format.
+        setTime(sourceTask.time); // Prefills the task's start and end times.
+        setLocation(sourceTask.location); // Prefills the event location.
+        setDescription(sourceTask.description); // Prefills the event description.
+        setTagsText(sourceTask.tags.join(', ')); // Converts the mapped tags back to the form's comma-separated format.
+        setMediaUrl(sourceTask.mediaUrl ?? ''); // Prefills the optional image or GIF URL.
+        setEmoji(sourceTask.emoji ?? ''); // Prefills the optional event emoji.
+        setMessage(''); // Clears the loading message after successful prefill.
+      } catch (loadError) { // Makes task loading failures visible without falling back to sample data.
+        if (isMounted) setMessage(loadError instanceof Error ? loadError.message : 'The upcoming task could not be loaded.'); // Shows the failure in the existing message area.
+      } finally { // Ends the prefill state after the request settles.
+        if (isMounted) setIsPrefillingTask(false); // Allows the form to be submitted after loading succeeds or fails.
+      } // Ends task request handling.
+    } // Ends the create-form prefill function.
+    void prefillFromFirstUpcomingTask(); // Starts the Supabase lookup without blocking the screen render.
+    return () => { isMounted = false; }; // Cancels state updates when navigating away.
+  }, [mode]); // Runs once when create mode mounts and skips edit mode.
+
   function submitEvent() {
+    if (isPrefillingTask) { // Prevents a publish action from racing the initial task lookup.
+      setMessage('Loading event details from Supabase. Please wait.'); // Explains why submission is temporarily unavailable.
+      return; // Waits for the create-form prefill to finish.
+    } // Ends the prefill submission guard.
     if (isEditing && !event) {
       setMessage('This event is no longer available to edit.');
       return;
@@ -78,7 +119,7 @@ export function OrganizerEventForm({
       id,
       category: category.trim(),
       title: title.trim(),
-      host: account?.organization ?? account?.name ?? 'Campus organizer',
+      host: host.trim() || account?.organization || account?.name || 'Campus organizer', // Preserves the Supabase task host or uses the organizer account as a fallback.
       date,
       time: time.trim(),
       dateTime: `${date} · ${time.trim()}`,

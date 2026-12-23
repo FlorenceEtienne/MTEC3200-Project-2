@@ -12,6 +12,10 @@
 - Create/publish and edit/save now update temporary in-memory event data and open the attendee or organizer event detail preview respectively.
 - Removed the share action from organizer event details while keeping attendee sharing available.
 - Added the shared Supabase JavaScript client, using Expo runtime config to read the public settings from `.env.local` without putting values in source.
+- Replaced the event feed's hard-coded initial samples with Supabase `tasks` rows, mapping the supplied event columns into the existing card model and surfacing loading, empty, and error states.
+- Added a Supabase migration for the read-only public `tasks` feed table; the remote table must be created by applying the migration before feed rows can load.
+- Updated the create-event form to prefill from the earliest upcoming Supabase task, including its host, optional media, and emoji, while keeping the existing layout.
+- Created the remote `public.tasks` table and seeded three upcoming prototype events for the feed and create-event prefill.
 
 ## 2026-12-22
 

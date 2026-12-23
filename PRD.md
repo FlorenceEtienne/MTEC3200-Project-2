@@ -153,10 +153,11 @@ The one flow that must work from start to finish:
 ## Data
 
 - **Event:** ID, title, host, category, date, time, location, description, tags, optional image/GIF URL and emoji, viewer count, share link, and calendar data.
+- **Supabase feed row (`public.tasks`):** ID, title, host, category, event date, start/end times, location, description, comma-separated tags, and optional media URL and emoji.
 - **Reminder preference:** Selected event, reminder timing, email address, and enabled state.
 - **Share action:** Event ID and selected share method: copy link or download flyer.
 
-For the MVP, event and reminder data can be local prototype data. No backend or account system is required. Reminder and sharing actions should clearly indicate when they are simulated.
+The event feed reads from Supabase `public.tasks`; reminder and sharing data can remain local prototype data. No account system is required. Reminder and sharing actions should clearly indicate when they are simulated.
 
 ## Technical requirements
 
@@ -169,6 +170,7 @@ For the MVP, event and reminder data can be local prototype data. No backend or 
 - Share link should copy or prepare a shareable URL for the selected event.
 - Flyer export should create or download an image in supported environments.
 - No API keys, passwords, or secrets in source code.
+- The event feed reads `public.tasks` through the Supabase JavaScript client with public read access protected by row-level security.
 - The app must run in Expo Go where the selected modules permit.
 - The app must pass Expo lint and TypeScript checks before completion.
 

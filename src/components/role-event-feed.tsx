@@ -17,7 +17,8 @@ export function RoleEventFeed({
   onOptions: () => void;
 }) {
   const { account } = useTemporaryAccount();
-  const { events } = useTemporaryEvents();
+  const { events, isLoading, error } = useTemporaryEvents(); // Reads the Supabase-backed events and feed status.
+  const feedMessage = error ? `Could not load events: ${error}` : isLoading ? 'Loading events...' : events.length === 0 ? 'No events found in the tasks table.' : 'Browse events from the campus community.'; // Creates a visible status message without falling back to sample data.
   const isOrganizer = role === 'organizer';
 
   if (account?.role !== role) {
@@ -38,10 +39,7 @@ export function RoleEventFeed({
     <EventFlowPage headerAction={{ label: 'Options', onPress: onOptions }}>
       <Eyebrow>{`${role} / event feed`}</Eyebrow>
       <PageTitle>Upcoming events</PageTitle>
-      <ThemedText type="small" themeColor="textSecondary">
-        {account.name ? `Welcome, ${account.name}. ` : ''}
-        Browse events from the campus community.
-      </ThemedText>
+      <ThemedText type="small" themeColor="textSecondary">{/* Keeps load status in the existing introductory text. */}{account.name ? `Welcome, ${account.name}. ` : ''}{feedMessage}</ThemedText>
       {isOrganizer && (
         <View style={styles.createButton}>
           <FlowButton
